@@ -1,5 +1,7 @@
 package com.jsbv99.gymmate.ui.screens.exercises
 
+import com.jsbv99.gymmate.data.exercises.ExerciseVideoState
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll

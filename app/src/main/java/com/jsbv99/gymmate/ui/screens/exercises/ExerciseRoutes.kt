@@ -1,5 +1,7 @@
 package com.jsbv99.gymmate.ui.screens.exercises
 
+import com.jsbv99.gymmate.data.exercises.ExerciseVideoState
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect

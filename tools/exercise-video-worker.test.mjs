@@ -58,7 +58,7 @@ test('valida firma Firebase y limita el video a los dominios permitidos', async 
 
 test('el catálogo Android coincide con los IDs permitidos por el servicio', async () => {
   const { readFile } = await import('node:fs/promises');
-  const source = await readFile(new URL('../app/src/main/java/com/jsbv99/gymmate/ui/screens/exercises/ExercisesViewModel.kt', import.meta.url), 'utf8');
+  const source = await readFile(new URL('../app/src/main/java/com/jsbv99/gymmate/data/exercises/ExerciseVideoRepository.kt', import.meta.url), 'utf8');
   const ids = source.match(/private val reviewedVideos = setOf\(([^)]*)\)/)[1];
   assert.deepEqual([...ids.matchAll(/"([^"]+)"/g)].map(match => match[1]).sort(), Object.keys(IDS).sort());
 });

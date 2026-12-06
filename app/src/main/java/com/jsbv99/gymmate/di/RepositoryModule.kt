@@ -6,6 +6,8 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.jsbv99.gymmate.data.auth.AuthRepository
 import com.jsbv99.gymmate.data.auth.FirebaseAuthRepository
+import com.jsbv99.gymmate.data.exercises.ExerciseVideoRepository
+import com.jsbv99.gymmate.data.exercises.CloudExerciseVideoRepository
 import com.jsbv99.gymmate.data.exercises.ExerciseRepository
 import com.jsbv99.gymmate.data.exercises.WgerExerciseRepository
 import com.jsbv99.gymmate.data.firebase.CloudRoutineRepository
@@ -24,6 +26,7 @@ object RepositoryModule {
     @Provides @Singleton fun auth(): FirebaseAuth = FirebaseAuth.getInstance()
     @Provides @Singleton fun firestore(): FirebaseFirestore = FirebaseFirestore.getInstance()
     @Provides @Singleton fun authRepository(auth: FirebaseAuth): AuthRepository = FirebaseAuthRepository(auth)
+    @Provides @Singleton fun exerciseVideos(auth: FirebaseAuth): ExerciseVideoRepository = CloudExerciseVideoRepository(auth)
     @Provides @Singleton fun exercises(@ApplicationContext context: Context): ExerciseRepository = WgerExerciseRepository(context)
     @Provides @Singleton fun routines(auth: FirebaseAuth, db: FirebaseFirestore): RoutineRepository = CloudRoutineRepository(auth, db)
     @Provides @Singleton fun workouts(auth: FirebaseAuth, db: FirebaseFirestore): WorkoutRepository = CloudWorkoutRepository(auth, db)
