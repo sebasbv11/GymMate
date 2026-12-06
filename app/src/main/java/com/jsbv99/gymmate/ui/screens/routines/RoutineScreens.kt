@@ -49,7 +49,8 @@ fun RoutinesScreen(
             Card(onClick = { onRoutineClick(routine.id) }, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(routine.name, style = MaterialTheme.typography.titleLarge)
-                    Text("${routine.exercises.size} ejercicios · ${routine.exercises.sumOf { it.sets }} series")
+                    val count = routine.exercises.size
+                    Text("$count ${if (count == 1) "ejercicio" else "ejercicios"} · ${routine.exercises.sumOf { it.sets }} series")
                     Text("Ver rutina →", color = MaterialTheme.colorScheme.primary)
                 }
             }

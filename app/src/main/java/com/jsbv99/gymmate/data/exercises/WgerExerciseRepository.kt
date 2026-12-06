@@ -4,18 +4,28 @@ import android.text.Html
 import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 
 class WgerExerciseRepository(private val context: Context) : ExerciseRepository {
-    private val bundled = runCatching {
-        val json = context.assets.open("exercises/wger_snapshot.json").bufferedReader().use { it.readText() }
-        val array = JSONArray(json)
-        (0 until array.length()).mapNotNull { parseWgerExercise(array.getJSONObject(it)) }
-    }.getOrDefault(emptyList())
-    private val data = MutableStateFlow(exerciseSamples + bundled)
+    private val data = MutableStateFlow(exerciseSamples)
     override val exercises = data.asStateFlow()
-    override val status = MutableStateFlow<String?>(null).asStateFlow()
+    private val statusState = MutableStateFlow<String?>(null)
+    override val status = statusState.asStateFlow()
+    init {
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            runCatching {
+                val json = context.assets.open("exercises/wger_snapshot.json").bufferedReader().use { it.readText() }
+                val array = JSONArray(json)
+                (0 until array.length()).mapNotNull { parseWgerExercise(array.getJSONObject(it)) }
+            }.onSuccess { data.value = exerciseSamples + it }
+                .onFailure { statusState.value = "No se pudo cargar el catálogo completo." }
+        }
+    }
     override fun refresh() = Unit
 
 }
