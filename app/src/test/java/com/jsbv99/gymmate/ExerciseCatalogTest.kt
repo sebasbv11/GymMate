@@ -14,6 +14,10 @@ class ExerciseCatalogTest {
         assertFalse(isCatalogExercise(duplicate))
         assertTrue(isCatalogExercise(canonical))
         assertEquals("wger-265", canonicalExerciseId("wger-292"))
+        val pectoral = duplicate.copy(id = "wger-137", name = "Pectoral en máquina")
+        assertFalse(isCatalogExercise(pectoral))
+        assertEquals("wger-135", canonicalExerciseId(pectoral.id))
+        assertTrue(isCatalogExercise(pectoral.copy(id = "wger-135")))
         assertEquals("wger-81", canonicalExerciseId("wger-81"))
     }
 }

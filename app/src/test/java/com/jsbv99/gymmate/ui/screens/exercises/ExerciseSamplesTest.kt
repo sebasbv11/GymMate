@@ -5,7 +5,10 @@ import org.junit.Test
 
 class ExerciseSamplesTest {
     @Test fun filtersCombineQueryAndMuscle() {
-        assertEquals(listOf("remo"), filterExercises(" REMO ", "Espalda").map { it.id })
+        val results = filterExercises(" REMO ", "Espalda")
+        assertTrue(results.any { it.id == "remo" })
+        assertTrue(results.any { it.id == "remo-polea-sentado" })
+        assertTrue(results.all { it.muscle == "Espalda" && it.name.contains("remo", ignoreCase = true) })
         assertTrue(filterExercises("remo", "Piernas").isEmpty())
         assertTrue(filterExercises("inexistente", "Todos").isEmpty())
         assertEquals(exerciseSamples.size, filterExercises("", "Todos").size)

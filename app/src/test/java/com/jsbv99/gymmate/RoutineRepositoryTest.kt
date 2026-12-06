@@ -23,7 +23,7 @@ class RoutineRepositoryTest {
         val ids = FakeExerciseRepository().exercises.value.map { it.id }.toSet()
         val routineIds = com.jsbv99.gymmate.data.RoutineSamples.exercises.map { it.id }.toSet()
         assertEquals(ids, routineIds)
-        assertEquals(6, ids.size)
+        assertTrue(ids.containsAll(listOf("sentadilla", "flexiones", "remo", "plancha", "press", "curl")))
     }
     @Test fun deletesPersonalRoutineButProtectsExamples() = runBlocking {
         val repository = FakeRoutineRepository()
