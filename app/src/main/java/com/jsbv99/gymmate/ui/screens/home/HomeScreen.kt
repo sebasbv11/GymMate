@@ -15,15 +15,21 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.jsbv99.gymmate.ui.components.ScreenHeading
 import com.jsbv99.gymmate.ui.theme.GymMateTheme
+import com.jsbv99.gymmate.ui.screens.progress.ProgressUiState
 
 @Composable
 fun HomeScreen(
     onExercises: () -> Unit, onRoutines: () -> Unit, onHistory: () -> Unit,
     onProgress: () -> Unit, onSettings: () -> Unit, modifier: Modifier = Modifier,
     userName: String = "deportista",
+    progress: ProgressUiState = ProgressUiState(),
     onSignOut: () -> Unit = {}
 ) {
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
+    val sessionsLabel = if (progress.sessionCount == 1) "1 entrenamiento" else "${progress.sessionCount} entrenamientos"
+    val minutes = progress.totalDurationSeconds / 60
+    val seconds = progress.totalDurationSeconds % 60
+    val durationLabel = if (minutes == 0L) "$seconds s" else if (seconds == 0L) "$minutes min" else "$minutes min $seconds s"
     if (confirmSignOut) AlertDialog(
         onDismissRequest = { confirmSignOut = false },
         title = { Text("¿Cerrar sesión?") },
@@ -37,9 +43,9 @@ fun HomeScreen(
             ScreenHeading("¡Hola, $userName!", "Cada entrenamiento cuenta. Vamos a dar el siguiente paso.")
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
                 Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Tu semana", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    Text("3 entrenamientos · 120 minutos", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    Text("Resumen de ejemplo · Datos simulados", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text("Tus entrenamientos", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text("$sessionsLabel · $durationLabel", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text(if (progress.isEmpty) "Completa tu primera sesión para ver tu progreso." else "Resumen de tus sesiones guardadas", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
             }
             Text("¿Qué quieres hacer hoy?", style = MaterialTheme.typography.titleLarge)

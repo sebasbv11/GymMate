@@ -5,6 +5,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.jsbv99.gymmate.data.RoutineSamples
 import com.jsbv99.gymmate.data.routines.RoutineRepository
+import com.jsbv99.gymmate.data.routines.validateRoutineLimits
 import com.jsbv99.gymmate.data.workout.WorkoutRepository
 import com.jsbv99.gymmate.model.*
 import kotlinx.coroutines.Dispatchers
@@ -58,9 +59,16 @@ class CloudRoutineRepository(private val auth: FirebaseAuth, private val db: Fir
         } }
     }
     override suspend fun save(routine: Routine) = withContext(Dispatchers.IO) {
+        validateRoutineLimits(routine)
         val uid = requireNotNull(auth.currentUser?.uid) { "Inicia sesión para guardar la rutina." }
         db.collection("users").document(uid).collection("routines").document(routine.id)
             .set(mapOf("data" to routine.json().toString())).await()
+        Unit
+    }
+    override suspend fun delete(id: String) = withContext(Dispatchers.IO) {
+        require(RoutineSamples.routines.none { it.id == id }) { "No se pueden eliminar rutinas de ejemplo." }
+        val uid = requireNotNull(auth.currentUser?.uid) { "Inicia sesión para eliminar la rutina." }
+        db.collection("users").document(uid).collection("routines").document(id).delete().await()
         Unit
     }
 }

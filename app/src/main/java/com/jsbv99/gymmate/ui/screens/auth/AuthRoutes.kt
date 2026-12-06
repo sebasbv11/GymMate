@@ -9,6 +9,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jsbv99.gymmate.ui.screens.home.HomeScreen
+import com.jsbv99.gymmate.ui.screens.progress.ProgressUiState
 import androidx.compose.ui.platform.LocalContext
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
@@ -67,13 +68,15 @@ fun RegisterRoute(model: AuthViewModel, onBack: () -> Unit, onRegister: () -> Un
 @Composable
 fun HomeRoute(
     model: AuthViewModel, onExercises: () -> Unit, onRoutines: () -> Unit,
-    onHistory: () -> Unit, onProgress: () -> Unit, onSettings: () -> Unit, onSignOut: () -> Unit
+    onHistory: () -> Unit, onProgress: () -> Unit, onSettings: () -> Unit, onSignOut: () -> Unit,
+    progress: ProgressUiState
 ) {
     val state by model.uiState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     HomeScreen(onExercises, onRoutines, onHistory, onProgress, onSettings,
         userName = state.user?.name ?: "deportista",
+        progress = progress,
         onSignOut = { scope.launch {
             if (model.signOut()) {
                 onSignOut()

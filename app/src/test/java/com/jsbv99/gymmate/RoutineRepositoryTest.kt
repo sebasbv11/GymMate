@@ -25,4 +25,31 @@ class RoutineRepositoryTest {
         assertEquals(ids, routineIds)
         assertEquals(6, ids.size)
     }
+    @Test fun deletesPersonalRoutineButProtectsExamples() = runBlocking {
+        val repository = FakeRoutineRepository()
+        val personal = Routine("personal", "Personal", listOf(RoutineExercise(Exercise("a", "A", "Piernas"))))
+        repository.save(personal)
+        repository.delete(personal.id)
+        assertFalse(repository.routines.value.any { it.id == personal.id })
+        val example = com.jsbv99.gymmate.data.RoutineSamples.routines.first()
+        try {
+            repository.delete(example.id)
+            fail("Debe proteger la rutina de ejemplo")
+        } catch (_: IllegalArgumentException) {
+            assertTrue(repository.routines.value.any { it.id == example.id })
+        }
+    }
+    @Test fun enforcesExerciseAndSetLimitsOnSaveWithoutChangingOldData() = runBlocking {
+        val legacy = Routine("old", "Anterior", (1..11).map { RoutineExercise(Exercise("e$it", "Ejercicio $it", "Piernas"), sets = 7) })
+        val repository = FakeRoutineRepository(listOf(legacy))
+        val tenExercises = legacy.copy(id = "new", exercises = legacy.exercises.take(10).map { it.copy(sets = 6) })
+        repository.save(tenExercises)
+        assertEquals(2, repository.routines.value.size)
+        for (invalid in listOf(tenExercises.copy(exercises = legacy.exercises), tenExercises.copy(exercises = tenExercises.exercises.mapIndexed { i, e -> if (i == 0) e.copy(sets = 7) else e }))) {
+            try { repository.save(invalid); fail("Debe rechazar rutinas fuera de los límites") }
+            catch (_: IllegalArgumentException) { }
+        }
+        assertEquals(legacy, repository.routines.value.first())
+        assertEquals(tenExercises, repository.routines.value.last())
+    }
 }

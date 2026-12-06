@@ -82,6 +82,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         composable(Routes.Home) {
             HomeRoute(
                 model = auth,
+                progress = progressState,
                 onExercises = { navController.navigate(Routes.Exercises) },
                 onRoutines = { navController.navigate(Routes.Routines) },
                 onHistory = { navController.navigate(Routes.History) },

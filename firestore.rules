@@ -1,4 +1,6 @@
 rules_version = '2';
+// users/{userId}/{routines|sessions}/{docId}: campo obligatorio data (texto JSON, 1..100000 caracteres).
+// Solo el titular puede acceder; las rutinas de ejemplo se identifican por sus ID locales.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{userId}/{collection}/{docId} {
@@ -12,7 +14,8 @@ service cloud.firestore {
       }
       allow read: if owner() && collection in ['routines', 'sessions'];
       allow create, update: if owner() && collection in ['routines', 'sessions'] && valid();
-      allow delete: if false;
+      allow delete: if owner() && collection == 'routines'
+        && !(docId in ['cuerpo-completo', 'tren-superior', 'piernas']);
     }
   }
 }

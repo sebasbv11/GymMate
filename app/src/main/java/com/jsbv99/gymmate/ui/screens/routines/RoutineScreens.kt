@@ -15,6 +15,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.jsbv99.gymmate.data.RoutineSamples
+import com.jsbv99.gymmate.data.routines.MAX_ROUTINE_EXERCISES
+import com.jsbv99.gymmate.data.routines.MAX_EXERCISE_SETS
 import com.jsbv99.gymmate.model.*
 import com.jsbv99.gymmate.ui.theme.GymMateTheme
 import java.util.UUID
@@ -61,7 +63,8 @@ fun RoutineDetailScreen(
     onBack: () -> Unit,
     onEditRoutine: (String) -> Unit,
     onStartWorkout: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onDeleteRoutine: (() -> Unit)? = null
 ) {
     RoutinePage(routine?.name ?: "Rutina no encontrada", onBack, modifier) {
         if (routine == null) {
@@ -79,6 +82,7 @@ fun RoutineDetailScreen(
             }
             OutlinedButton(onClick = { onEditRoutine(routine.id) }, modifier = Modifier.fillMaxWidth()) { Text("Editar rutina") }
             Button(onClick = { onStartWorkout(routine.id) }, modifier = Modifier.fillMaxWidth()) { Text("Iniciar entrenamiento") }
+            if (onDeleteRoutine != null) OutlinedButton(onClick = onDeleteRoutine, modifier = Modifier.fillMaxWidth()) { Text("Eliminar rutina") }
         }
     }
 }
@@ -94,7 +98,9 @@ fun RoutineEditorScreen(
     saving: Boolean = false
 ) {
     val key = routine?.id ?: "new"
-    val catalog = (exercises + routine?.exercises.orEmpty().map { it.exercise }).distinctBy { it.id }
+    val catalog = remember(routine?.id) {
+        (exercises + routine?.exercises.orEmpty().map { it.exercise }).distinctBy { it.id }
+    }
     var id by rememberSaveable(key) { mutableStateOf(routine?.id ?: UUID.randomUUID().toString()) }
     var name by rememberSaveable(key) { mutableStateOf(routine?.name.orEmpty()) }
     var selected by rememberSaveable(key) { mutableStateOf(ArrayList(routine?.exercises.orEmpty().map { it.exercise.id })) }
@@ -116,14 +122,16 @@ fun RoutineEditorScreen(
         confirmButton = { TextButton(onClick = { showDiscard = false; onBack() }) { Text("Descartar") } },
         dismissButton = { TextButton(onClick = { showDiscard = false }) { Text("Seguir editando") } }
     )
-    val valid = name.isNotBlank() && selected.isNotEmpty() && catalog.indices.all { i ->
-        catalog[i].id !in selected || (sets[i].toIntOrNull() in 1..20 && reps[i].toIntOrNull() in 1..100)
+    val valid = name.isNotBlank() && selected.size in 1..MAX_ROUTINE_EXERCISES && catalog.indices.all { i ->
+        catalog[i].id !in selected || (sets[i].toIntOrNull() in 1..MAX_EXERCISE_SETS && reps[i].toIntOrNull() in 1..100)
     }
     RoutinePage(if (routine == null) "Crear rutina" else "Editar rutina", ::requestBack, modifier) {
         OutlinedTextField(name, { name = it }, label = { Text("Nombre de la rutina") },
             isError = attempted && name.isBlank(), singleLine = true, modifier = Modifier.fillMaxWidth())
         Text("Selecciona ejercicios", style = MaterialTheme.typography.titleLarge)
-        Text("Define de 1 a 20 series y de 1 a 100 repeticiones por ejercicio.")
+        Text("Selecciona hasta 10 ejercicios y define de 1 a 6 series y de 1 a 100 repeticiones por ejercicio.")
+        Text("${selected.size} de 10 ejercicios seleccionados")
+        if (selected.size > MAX_ROUTINE_EXERCISES) Text("Reduce la selección a 10 ejercicios para guardar.", color = MaterialTheme.colorScheme.error)
         if (catalog.isEmpty()) Text("No hay ejercicios disponibles.")
         catalog.forEachIndexed { index, exercise ->
             val checked = exercise.id in selected
@@ -132,7 +140,7 @@ fun RoutineEditorScreen(
                     Row {
                         Checkbox(checked, { enabled -> selected = ArrayList(selected).apply {
                             if (enabled) add(exercise.id) else remove(exercise.id)
-                        } })
+                        } }, enabled = checked || selected.size < MAX_ROUTINE_EXERCISES)
                         Column(Modifier.weight(1f).padding(top = 10.dp)) {
                             Text(exercise.name, style = MaterialTheme.typography.titleMedium)
                             Text(exercise.muscle)
@@ -141,7 +149,7 @@ fun RoutineEditorScreen(
                     if (checked) {
                         OutlinedTextField(sets[index], { value -> sets = ArrayList(sets).apply { set(index, value) } },
                             label = { Text("Series de ${exercise.name}") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            isError = sets[index].toIntOrNull() !in 1..20, singleLine = true, modifier = Modifier.fillMaxWidth())
+                            isError = sets[index].toIntOrNull() !in 1..MAX_EXERCISE_SETS, singleLine = true, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(reps[index], { value -> reps = ArrayList(reps).apply { set(index, value) } },
                             label = { Text("Repeticiones de ${exercise.name}") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             isError = reps[index].toIntOrNull() !in 1..100, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -149,9 +157,10 @@ fun RoutineEditorScreen(
                 }
             }
         }
-        if (attempted && !valid) Text("Escribe un nombre, selecciona ejercicios y revisa las series y repeticiones.", color = MaterialTheme.colorScheme.error)
+        if (attempted && !valid) Text("Escribe un nombre y selecciona hasta 10 ejercicios con entre 1 y 6 series cada uno.", color = MaterialTheme.colorScheme.error)
         if (errorMessage != null) Text(errorMessage, color = MaterialTheme.colorScheme.error)
         Text("Los cambios se guardan en tu cuenta.")
+        if (saving) Text("Esperando la confirmación del servidor. Esto puede tardar si no hay conexión.")
         Button(enabled = !saving, onClick = {
             attempted = true
             if (valid) onSaveRoutine(Routine(id, name.trim(), selected.map { exerciseId ->
