@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import dagger.hilt.android.AndroidEntryPoint
 import com.jsbv99.gymmate.navigation.AppNavigation
 import com.jsbv99.gymmate.ui.theme.GymMateTheme
+import com.jsbv99.gymmate.ui.updates.UpdateNotice
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -31,6 +32,7 @@ class MainActivity : ComponentActivity() {
             GymMateTheme(darkTheme = dark) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     AppNavigation()
+                    UpdateNotice()
                 }
             }
         }
