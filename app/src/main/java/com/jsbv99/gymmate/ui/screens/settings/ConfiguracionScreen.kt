@@ -12,7 +12,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jsbv99.gymmate.GymMateApplication
 import com.jsbv99.gymmate.ui.theme.ThemeMode
@@ -27,8 +26,6 @@ import androidx.compose.ui.unit.dp
 import com.jsbv99.gymmate.ui.theme.GymMateTheme
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import kotlin.math.roundToInt
-import com.jsbv99.gymmate.data.exercises.ExerciseSample
-import com.jsbv99.gymmate.ui.screens.exercises.ExercisesViewModel
 
 @Composable
 fun ConfiguracionScreen(
@@ -41,12 +38,8 @@ fun ConfiguracionScreen(
     onReset: () -> Unit,
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     onThemeChange: (ThemeMode) -> Unit = {},
-    modifier: Modifier = Modifier,
-    exerciseCredits: List<ExerciseSample> = emptyList()
+    modifier: Modifier = Modifier
 ) {
-    var showCredits by rememberSaveable { mutableStateOf(false) }
-    val uriHandler = LocalUriHandler.current
-    if (showCredits) ExerciseImageCredits(onClose = { showCredits = false }, onOpen = uriHandler::openUri, exerciseCredits = exerciseCredits)
     var confirmReset by rememberSaveable { mutableStateOf(false) }
     var resetDone by rememberSaveable { mutableStateOf(false) }
     if (confirmReset) AlertDialog(
@@ -135,7 +128,6 @@ fun ConfiguracionScreen(
                     Text("Entre 30 y 180 segundos, en intervalos de 15 segundos.")
                 }
             }
-            OutlinedButton(onClick = { showCredits = true }, modifier = Modifier.fillMaxWidth()) { Text("Créditos de imágenes y videos") }
             OutlinedButton(onClick = { confirmReset = true }, modifier = Modifier.fillMaxWidth()) {
                 Text("Restablecer opciones")
             }
@@ -143,32 +135,13 @@ fun ConfiguracionScreen(
     }
 }
 
-@Composable
-private fun ExerciseImageCredits(onClose: () -> Unit, onOpen: (String) -> Unit, exerciseCredits: List<ExerciseSample>) {
-    AlertDialog(onDismissRequest = onClose, title = { Text("Créditos de imágenes y videos") },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Videos de ejercicios: ExerciseAPI.dev", style = MaterialTheme.typography.titleSmall)
-                TextButton(onClick = { onOpen("https://exerciseapi.dev/") }) { Text("Visitar ExerciseAPI.dev") }
-                if (exerciseCredits.none { it.attribution != null && it.sourceUrl != null }) Text("No hay créditos de terceros disponibles.")
-                exerciseCredits.filter { it.attribution != null && it.sourceUrl != null }.map { Triple(it.name, listOfNotNull(it.attribution, it.demoCredit).joinToString("\n"), it.sourceUrl!!) }.forEach { (name, credit, url) ->
-                    Text(name, style = MaterialTheme.typography.titleSmall)
-                    Text(credit, style = MaterialTheme.typography.bodyMedium)
-                    TextButton(onClick = { onOpen(url) }) { Text("Ver obra y licencia") }
-                }
-            }
-        }, confirmButton = { TextButton(onClick = onClose) { Text("Cerrar") } })
-}
-
 /** Adaptador compatible con la llamada actual de AppNavigation. */
 @Composable
 fun ConfiguracionScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val model: ConfiguracionViewModel = hiltViewModel()
-    val exerciseModel: ExercisesViewModel = hiltViewModel()
-    val exerciseCredits by exerciseModel.exercises.collectAsStateWithLifecycle()
     val theme = (LocalContext.current.applicationContext as GymMateApplication).themePreference
     val mode by theme.mode.collectAsStateWithLifecycle()
-    ConfiguracionRoute(model = model, onBack = onBack, themeMode = mode, onThemeChange = theme::setMode, modifier = modifier, exerciseCredits = exerciseCredits)
+    ConfiguracionRoute(model = model, onBack = onBack, themeMode = mode, onThemeChange = theme::setMode, modifier = modifier)
 }
 
 @Preview(showBackground = true, widthDp = 320, heightDp = 480, fontScale = 1.3f)

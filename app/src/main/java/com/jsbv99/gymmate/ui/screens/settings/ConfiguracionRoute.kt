@@ -5,10 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jsbv99.gymmate.ui.theme.ThemeMode
-import com.jsbv99.gymmate.data.exercises.ExerciseSample
 
 @Composable
-fun ConfiguracionRoute(model: ConfiguracionViewModel, onBack: () -> Unit, modifier: Modifier = Modifier, themeMode: ThemeMode = ThemeMode.SYSTEM, onThemeChange: (ThemeMode) -> Unit = {}, exerciseCredits: List<ExerciseSample> = emptyList()) {
+fun ConfiguracionRoute(model: ConfiguracionViewModel, onBack: () -> Unit, modifier: Modifier = Modifier, themeMode: ThemeMode = ThemeMode.SYSTEM, onThemeChange: (ThemeMode) -> Unit = {}) {
     val state by model.uiState.collectAsStateWithLifecycle()
     ConfiguracionScreen(
         onBack = onBack,
@@ -20,7 +19,6 @@ fun ConfiguracionRoute(model: ConfiguracionViewModel, onBack: () -> Unit, modifi
         onReset = model::reset,
         themeMode = themeMode,
         onThemeChange = onThemeChange,
-        exerciseCredits = exerciseCredits,
         modifier = modifier
     )
 }
