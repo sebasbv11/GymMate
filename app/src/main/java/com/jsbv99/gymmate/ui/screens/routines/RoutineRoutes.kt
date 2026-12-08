@@ -10,10 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.jsbv99.gymmate.data.exercises.isCatalogExercise
 import com.jsbv99.gymmate.data.exercises.canonicalExerciseId
 import com.jsbv99.gymmate.model.Exercise
-import com.jsbv99.gymmate.data.RoutineSamples
 import com.jsbv99.gymmate.ui.screens.exercises.ExercisesViewModel
 import kotlinx.coroutines.launch
 
@@ -26,6 +26,8 @@ fun RoutinesRoute(model: RoutinesViewModel, onBack: () -> Unit, onCreate: () -> 
 @Composable
 fun RoutineDetailRoute(model: RoutinesViewModel, id: String, onBack: () -> Unit, onEdit: (String) -> Unit, onStart: (String) -> Unit) {
     val routines by model.routines.collectAsStateWithLifecycle()
+    val exercisesModel: ExercisesViewModel = hiltViewModel()
+    val exercises by exercisesModel.exercises.collectAsStateWithLifecycle()
     val error by model.error.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var confirmDelete by remember { mutableStateOf(false) }
@@ -34,7 +36,8 @@ fun RoutineDetailRoute(model: RoutinesViewModel, id: String, onBack: () -> Unit,
     var deleted by remember { mutableStateOf(false) }
     val routine = routines.find { it.id == id }
     RoutineDetailScreen(routine, onBack, onEdit, onStart,
-        onDeleteRoutine = if (routine != null && RoutineSamples.routines.none { it.id == id }) ({ confirmDelete = true }) else null)
+        onDeleteRoutine = if (routine != null) ({ confirmDelete = true }) else null,
+        images = exercises.associate { it.id to it.imageUrl })
     if (confirmDelete) AlertDialog(
         onDismissRequest = { if (!deleting) confirmDelete = false },
         title = { Text("¿Eliminar rutina?") },
@@ -79,7 +82,7 @@ fun RoutineEditorRoute(model: RoutinesViewModel, exercisesModel: ExercisesViewMo
                     finally { saving = false }
                 }
             }
-        }, routine, exercises.filter { isCatalogExercise(it) && routine?.exercises.orEmpty().none { saved -> saved.exercise.id != it.id && canonicalExerciseId(saved.exercise.id) == it.id } }.map { Exercise(it.id, it.name, it.muscle) }, errorMessage = error, saving = saving)
+        }, routine, exercises.filter { isCatalogExercise(it) && routine?.exercises.orEmpty().none { saved -> saved.exercise.id != it.id && canonicalExerciseId(saved.exercise.id) == it.id } }.map { Exercise(it.id, it.name, it.muscle) }, errorMessage = error, saving = saving, images = exercises.associate { it.id to it.imageUrl })
         if (saved) AlertDialog(
             onDismissRequest = { saved = false; onSaved() },
             title = { Text("Rutina guardada") },

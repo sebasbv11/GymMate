@@ -34,6 +34,10 @@ private fun WorkoutSession.json(): JSONObject = JSONObject().put("routine", rout
 private fun JSONObject.session(id: String) = WorkoutSession(id, getJSONObject("routine").routine(), getLong("finishedAtMillis"),
     getInt("durationSeconds"), getInt("completedSets"), getInt("completedReps"))
 
+internal const val DELETED_EXAMPLE = "{\"deleted\":true}"
+internal fun visibleExampleRoutines(savedIds: Set<String>, deletedIds: Set<String>): List<Routine> =
+    RoutineSamples.routines.filterNot { it.id in savedIds || it.id in deletedIds }
+
 class CloudRoutineRepository(private val auth: FirebaseAuth, private val db: FirebaseFirestore) : RoutineRepository {
     private val data = MutableStateFlow<List<Routine>>(emptyList())
     override val routines = data.asStateFlow()
@@ -53,7 +57,8 @@ class CloudRoutineRepository(private val auth: FirebaseAuth, private val db: Fir
                     val saved = snapshot.documents.mapNotNull { doc ->
                         runCatching { JSONObject(requireNotNull(doc.getString("data"))).routine().also { require(it.id == doc.id) } }.getOrNull()
                     }
-                    data.value = RoutineSamples.routines.filterNot { sample -> saved.any { it.id == sample.id } } + saved
+                    val deletedIds = snapshot.documents.filter { it.getString("data") == DELETED_EXAMPLE }.map { it.id }.toSet()
+                    data.value = visibleExampleRoutines(saved.map { it.id }.toSet(), deletedIds) + saved
                 }
             } }
         } }
@@ -66,9 +71,10 @@ class CloudRoutineRepository(private val auth: FirebaseAuth, private val db: Fir
         Unit
     }
     override suspend fun delete(id: String) = withContext(Dispatchers.IO) {
-        require(RoutineSamples.routines.none { it.id == id }) { "No se pueden eliminar rutinas de ejemplo." }
         val uid = requireNotNull(auth.currentUser?.uid) { "Inicia sesión para eliminar la rutina." }
-        db.collection("users").document(uid).collection("routines").document(id).delete().await()
+        val document = db.collection("users").document(uid).collection("routines").document(id)
+        if (RoutineSamples.routines.any { it.id == id }) document.set(mapOf("data" to DELETED_EXAMPLE)).await()
+        else document.delete().await()
         Unit
     }
 }

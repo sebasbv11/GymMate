@@ -21,7 +21,6 @@ class FakeRoutineRepository(initial: List<Routine> = RoutineSamples.routines) : 
         }
     }
     override suspend fun delete(id: String) = withContext(Dispatchers.IO) {
-        require(RoutineSamples.routines.none { it.id == id }) { "No se pueden eliminar rutinas de ejemplo." }
         data.update { current -> current.filterNot { it.id == id } }
     }
 }

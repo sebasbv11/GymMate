@@ -2,6 +2,7 @@ package com.jsbv99.gymmate
 
 import com.jsbv99.gymmate.data.exercises.FakeExerciseRepository
 import com.jsbv99.gymmate.data.routines.FakeRoutineRepository
+import com.jsbv99.gymmate.data.firebase.visibleExampleRoutines
 import com.jsbv99.gymmate.model.Exercise
 import com.jsbv99.gymmate.model.Routine
 import com.jsbv99.gymmate.model.RoutineExercise
@@ -25,19 +26,17 @@ class RoutineRepositoryTest {
         assertEquals(ids, routineIds)
         assertTrue(ids.containsAll(listOf("sentadilla", "flexiones", "remo", "plancha", "press", "curl")))
     }
-    @Test fun deletesPersonalRoutineButProtectsExamples() = runBlocking {
+    @Test fun deletesPersonalAndExampleRoutines() = runBlocking {
         val repository = FakeRoutineRepository()
         val personal = Routine("personal", "Personal", listOf(RoutineExercise(Exercise("a", "A", "Piernas"))))
         repository.save(personal)
         repository.delete(personal.id)
         assertFalse(repository.routines.value.any { it.id == personal.id })
         val example = com.jsbv99.gymmate.data.RoutineSamples.routines.first()
-        try {
-            repository.delete(example.id)
-            fail("Debe proteger la rutina de ejemplo")
-        } catch (_: IllegalArgumentException) {
-            assertTrue(repository.routines.value.any { it.id == example.id })
-        }
+        repository.delete(example.id)
+        assertFalse(repository.routines.value.any { it.id == example.id })
+        assertFalse(visibleExampleRoutines(emptySet(), setOf(example.id)).any { it.id == example.id })
+        assertFalse(visibleExampleRoutines(setOf(example.id), emptySet()).any { it.id == example.id })
     }
     @Test fun enforcesExerciseAndSetLimitsOnSaveWithoutChangingOldData() = runBlocking {
         val legacy = Routine("old", "Anterior", (1..11).map { RoutineExercise(Exercise("e$it", "Ejercicio $it", "Piernas"), sets = 7) })

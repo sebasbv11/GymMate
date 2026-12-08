@@ -17,12 +17,7 @@ import coil.compose.SubcomposeAsyncImage
 fun ExerciseCard(name: String, muscle: String, equipment: String, onClick: () -> Unit, modifier: Modifier = Modifier, imageUrl: String? = null) {
     OutlinedCard(onClick = onClick, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(modifier = Modifier.size(72.dp).clip(RoundedCornerShape(12.dp)), color = androidx.compose.ui.graphics.Color(0xFF01172A)) {
-                if (imageUrl != null) SubcomposeAsyncImage(model = imageUrl, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit,
-                    loading = { Box(contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) } },
-                    error = { Box(contentAlignment = Alignment.Center) { Text("Sin imagen", style = MaterialTheme.typography.labelSmall) } })
-                else Box(contentAlignment = Alignment.Center) { Text("Sin imagen", style = MaterialTheme.typography.labelSmall) }
-            }
+            ExerciseThumbnail(imageUrl)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(muscle, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 Text(name, style = MaterialTheme.typography.titleLarge)
@@ -30,6 +25,16 @@ fun ExerciseCard(name: String, muscle: String, equipment: String, onClick: () ->
                 Text("Ver ejercicio →", style = MaterialTheme.typography.labelLarge)
             }
         }
+    }
+}
+
+@Composable
+fun ExerciseThumbnail(imageUrl: String?) {
+    Surface(modifier = Modifier.size(72.dp).clip(RoundedCornerShape(12.dp)), color = androidx.compose.ui.graphics.Color(0xFF01172A)) {
+        if (imageUrl != null) SubcomposeAsyncImage(model = imageUrl, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit,
+            loading = { Box(contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) } },
+            error = { Box(contentAlignment = Alignment.Center) { Text("Sin imagen", style = MaterialTheme.typography.labelSmall) } })
+        else Box(contentAlignment = Alignment.Center) { Text("Sin imagen", style = MaterialTheme.typography.labelSmall) }
     }
 }
 
