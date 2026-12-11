@@ -1,0 +1,14 @@
+name = "gymmate-assistant"
+main = "assistant-worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+FIREBASE_PROJECT_ID = "gymmate-jsbv99"
+FIREBASE_PROJECT_NUMBER = "477649700400"
+FIREBASE_APP_ID = "1:477649700400:android:05575ca2af4c6bb4b94ff5"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gymmate-assistant"
+database_id = "e974fe59-64e6-4b3b-8489-80f76eff4ff0"

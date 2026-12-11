@@ -2,6 +2,7 @@ package com.jsbv99.gymmate.ui.screens.routines
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
@@ -51,11 +52,13 @@ fun RoutinesScreen(
     onCreateRoutine: () -> Unit,
     onRoutineClick: (String) -> Unit,
     routines: List<Routine> = RoutineSamples.routines,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onAssistant: (() -> Unit)? = null
 ) {
     RoutinePage("Mis rutinas", onBack, modifier) {
         Text("Organiza tu próximo entrenamiento")
         Button(onClick = onCreateRoutine, modifier = Modifier.fillMaxWidth()) { Text("Crear rutina") }
+        if (onAssistant != null) OutlinedButton(onClick = onAssistant, modifier = Modifier.fillMaxWidth()) { Text("Asistente de entrenamiento") }
         if (routines.isEmpty()) Text("Todavía no tienes rutinas. Crea la primera.")
         routines.forEach { routine ->
             Card(onClick = { onRoutineClick(routine.id) }, modifier = Modifier.fillMaxWidth()) {
@@ -78,7 +81,8 @@ fun RoutineDetailScreen(
     onStartWorkout: (String) -> Unit,
     modifier: Modifier = Modifier,
     onDeleteRoutine: (() -> Unit)? = null,
-    images: Map<String, String?> = emptyMap()
+    images: Map<String, String?> = emptyMap(),
+    onExerciseClick: ((String) -> Unit)? = null
 ) {
     RoutinePage(routine?.name ?: "Rutina no encontrada", onBack, modifier) {
         if (routine == null) {
@@ -86,13 +90,14 @@ fun RoutineDetailScreen(
         } else {
             Text("${routine.exercises.size} ejercicios para tu sesión")
             routine.exercises.forEachIndexed { index, item ->
-                Card(Modifier.fillMaxWidth()) {
+                Card(Modifier.fillMaxWidth().then(if (onExerciseClick != null) Modifier.clickable(onClickLabel = "Ver detalle de ${item.exercise.name}") { onExerciseClick(item.exercise.id) } else Modifier)) {
                     Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         ExerciseThumbnail(images[item.exercise.id] ?: images[canonicalExerciseId(item.exercise.id)])
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("${index + 1}. ${item.exercise.name}", style = MaterialTheme.typography.titleMedium)
                             Text(item.exercise.muscle)
                             Text("${item.sets} series × ${item.repetitions} repeticiones")
+                            if (onExerciseClick != null) Text("Ver ejercicio →", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
                         }
                     }
                 }

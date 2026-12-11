@@ -16,14 +16,32 @@ android {
         applicationId = "com.jsbv99.gymmate"
         minSdk = 30
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    val signingPath = providers.environmentVariable("GYMMATE_SIGNING_STORE_FILE").orNull
+    val signingPassword = providers.environmentVariable("GYMMATE_SIGNING_STORE_PASSWORD").orNull
+    val signingAlias = providers.environmentVariable("GYMMATE_SIGNING_KEY_ALIAS").orNull
+    val signingKeyPassword = providers.environmentVariable("GYMMATE_SIGNING_KEY_PASSWORD").orNull
+    val signingValues = listOf(signingPath, signingPassword, signingAlias, signingKeyPassword)
+    require(signingValues.all { it.isNullOrBlank() } || signingValues.none { it.isNullOrBlank() }) {
+        "La firma de GymMate requiere las cuatro variables GYMMATE_SIGNING_*."
+    }
+    if (signingValues.none { it.isNullOrBlank() }) {
+        signingConfigs.create("gymmateRelease") {
+            storeFile = file(requireNotNull(signingPath))
+            storePassword = signingPassword
+            keyAlias = signingAlias
+            keyPassword = signingKeyPassword
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("gymmateRelease")
             optimization {
                 enable = false
             }
@@ -49,6 +67,8 @@ dependencies {
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     implementation(libs.firebase.firestore)
+    implementation("com.google.firebase:firebase-appcheck-playintegrity")
+    debugImplementation("com.google.firebase:firebase-appcheck-debug")
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

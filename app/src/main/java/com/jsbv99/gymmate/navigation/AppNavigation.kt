@@ -104,8 +104,9 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
         composable(Routes.Routines) {
             RoutinesRoute(routinesModel, { navController.popBackStack() }, { navController.navigate(Routes.CreateRoutine) },
-                { navController.navigate("routine/$it") })
+                { navController.navigate("routine/$it") }, { navController.navigate(Routes.Assistant) })
         }
+        composable(Routes.Assistant) { AssistantRoute(onBack = { navController.popBackStack() }, onExerciseClick = { navController.navigate("exercise/$it") }) }
         composable(Routes.CreateRoutine) {
             val editId = navController.previousBackStackEntry?.savedStateHandle?.get<String>("editRoutineId")
             RoutineEditorRoute(routinesModel, exercises, editId,
@@ -118,7 +119,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 onEdit = {
                     entry.savedStateHandle["editRoutineId"] = it
                     navController.navigate(Routes.CreateRoutine)
-                }, onStart = ::startWorkout)
+                }, onStart = ::startWorkout,
+                onExerciseClick = { navController.navigate("exercise/${android.net.Uri.encode(it)}") })
         }
         composable(Routes.Workout) {
             if (workoutState.routine == null) PendingScreen("Rutina no disponible", { navController.popBackStack() })

@@ -18,13 +18,13 @@ import com.jsbv99.gymmate.ui.screens.exercises.ExercisesViewModel
 import kotlinx.coroutines.launch
 
 @Composable
-fun RoutinesRoute(model: RoutinesViewModel, onBack: () -> Unit, onCreate: () -> Unit, onSelect: (String) -> Unit) {
+fun RoutinesRoute(model: RoutinesViewModel, onBack: () -> Unit, onCreate: () -> Unit, onSelect: (String) -> Unit, onAssistant: () -> Unit) {
     val routines by model.routines.collectAsStateWithLifecycle()
-    RoutinesScreen(onBack, onCreate, onSelect, routines)
+    RoutinesScreen(onBack, onCreate, onSelect, routines, onAssistant = onAssistant)
 }
 
 @Composable
-fun RoutineDetailRoute(model: RoutinesViewModel, id: String, onBack: () -> Unit, onEdit: (String) -> Unit, onStart: (String) -> Unit) {
+fun RoutineDetailRoute(model: RoutinesViewModel, id: String, onBack: () -> Unit, onEdit: (String) -> Unit, onStart: (String) -> Unit, onExerciseClick: (String) -> Unit) {
     val routines by model.routines.collectAsStateWithLifecycle()
     val exercisesModel: ExercisesViewModel = hiltViewModel()
     val exercises by exercisesModel.exercises.collectAsStateWithLifecycle()
@@ -37,7 +37,10 @@ fun RoutineDetailRoute(model: RoutinesViewModel, id: String, onBack: () -> Unit,
     val routine = routines.find { it.id == id }
     RoutineDetailScreen(routine, onBack, onEdit, onStart,
         onDeleteRoutine = if (routine != null) ({ confirmDelete = true }) else null,
-        images = exercises.associate { it.id to it.imageUrl })
+        images = exercises.associate { it.id to it.imageUrl },
+        onExerciseClick = { exerciseId ->
+            onExerciseClick(if (exercises.any { it.id == exerciseId }) exerciseId else canonicalExerciseId(exerciseId))
+        })
     if (confirmDelete) AlertDialog(
         onDismissRequest = { if (!deleting) confirmDelete = false },
         title = { Text("¿Eliminar rutina?") },

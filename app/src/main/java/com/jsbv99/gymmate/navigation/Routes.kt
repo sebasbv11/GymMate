@@ -8,6 +8,7 @@ object Routes {
     const val Exercises = "exercises"
     const val ExerciseDetail = "exercise/{exerciseId}"
     const val Routines = "routines"
+    const val Assistant = "assistant"
     const val CreateRoutine = "routine/create"
     const val RoutineDetail = "routine/{routineId}"
     const val Workout = "workout/{routineId}"

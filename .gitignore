@@ -18,3 +18,9 @@ local.properties
 
 # Configuración local de Firebase
 /app/google-services.json
+
+# Firmas y credenciales de publicación locales
+*.jks
+*.keystore
+/signing.properties
+/.gymmate-signing/
